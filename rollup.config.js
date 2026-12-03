@@ -46,8 +46,6 @@ const PROD_PLUGIN_CONFIG = {
     ...BASE_CONFIG,
     output: {
         dir: "build",
-        sourcemap: "inline",
-        sourcemapExcludeSources: true,
         format: "cjs",
         exports: "default",
         name: "Dataview (Production)",
