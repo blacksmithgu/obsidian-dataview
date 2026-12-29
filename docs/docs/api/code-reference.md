@@ -146,7 +146,9 @@ Attempting this will yield the following exception:
 Dataview: custom view not found for '.views/view1/view.js' or '.views/view1.js'.
 ```
 
-Also note, directory paths always originate from the vault root.
+Dataview uses Obsidian's link resolution from the current note. It looks for `<path>.js` first, then
+`<path>/view.js`. You can use a file's name without the `.js` extension when it is unique in the vault.
+If several scripts share that name, include the folder path to select the one you want.
 
 #### Example
 In this example, we have a custom script file named `view1.js` in the `scripts` directory. 
@@ -161,7 +163,8 @@ function foo(...args) {
 foo(input)
 ```
 
-And we have an Obsidian document located under `projects`. We'll call `dv.view()` from this document using the `scripts/view1.js` path.
+From a note in `projects`, we can call the script by its path from the vault root. If `view1.js` is unique,
+`await dv.view("view1", { arg1: 'a', arg2: 'b' })` loads the same script.
 
 **Document:** `projects/customViews.md`
 ```js
