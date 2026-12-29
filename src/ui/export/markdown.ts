@@ -21,13 +21,15 @@ export function markdownTable(
     settings = settings ?? DEFAULT_SETTINGS;
 
     const mvalues: string[][] = [];
-    const maxLengths: number[] = Array.from(headers, v => escapeTable(v).length);
+    const { allowHtml } = settings;
+    const escapedHeaders = headers.map(v => escapeTable(v, allowHtml));
+    const maxLengths = escapedHeaders.map(v => v.length);
 
     // Pre-construct the table in memory so we can size columns.
     for (let row = 0; row < values.length; row++) {
         const current: string[] = [];
         for (let col = 0; col < values[row].length; col++) {
-            const text = tableLiteral(values[row][col], settings.allowHtml, settings);
+            const text = tableLiteral(values[row][col], allowHtml, settings);
 
             current.push(text);
             maxLengths[col] = Math.max(maxLengths[col], text.length);
@@ -37,7 +39,7 @@ export function markdownTable(
 
     // Then construct the actual table...
     // Append the header fields first.
-    let table = `| ${headers.map((v, i) => padright(escapeTable(v), " ", maxLengths[i])).join(" | ")} |\n`;
+    let table = `| ${escapedHeaders.map((v, i) => padright(v, " ", maxLengths[i])).join(" | ")} |\n`;
     // Then the separating column.
     table += `| ${maxLengths.map(i => padright("", "-", i)).join(" | ")} |\n`;
     // Then the data columns.
@@ -50,7 +52,7 @@ export function markdownTable(
 
 /** Convert a value to a Markdown-friendly string. */
 function tableLiteral(value: Literal, allowHtml: boolean = true, settings?: QuerySettings): string {
-    return escapeTable(rawTableLiteral(value, allowHtml, settings));
+    return escapeTable(rawTableLiteral(value, allowHtml, settings), allowHtml);
 }
 
 /** Convert a value to a Markdown-friendly string; does not do escaping. */
@@ -82,9 +84,12 @@ function padright(text: string, padding: string, length: number): string {
     return text + padding.repeat(length - text.length);
 }
 
-/** Escape bars inside table content to prevent it from messing up table rows. */
-function escapeTable(text: string): string {
-    return text.split(/(?!\\)\|/i).join("\\|");
+/** Keep a cell on one Markdown line and escape column separators. */
+function escapeTable(text: string, allowHtml: boolean): string {
+    return text
+        .replace(/\r\n?|\n/g, allowHtml ? "<br>" : " ")
+        .split(/(?!\\)\|/i)
+        .join("\\|");
 }
 
 ///////////
