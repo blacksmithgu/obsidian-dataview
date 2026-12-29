@@ -109,6 +109,11 @@ test("Sort Fields", () => {
 describe("Task Queries", () => {
     testQueryTypeAlone("task");
 
+    test("Suggest double quotes for folder paths in FROM", () => {
+        expect(() => parseQuery("TASK FROM Journal").orElseThrow()).toThrow('folder path in double quotes ("Journal")');
+        expect(parseQuery('TASK FROM "Journal"').orElseThrow().source).toEqual(Sources.folder("Journal"));
+    });
+
     test("Task query with no fields", () => {
         let q = parseQuery("task from #games").orElseThrow();
         expect(typeof q).toBe("object");
