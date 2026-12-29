@@ -390,7 +390,7 @@ export const EXPRESSION = P.createLanguage<ExpressionLanguage>({
         P.seqMap(P.string("outgoing(").skip(P.optWhitespace), q.link, P.string(")"), (_1, link, _2) =>
             Sources.link(link.path, false)
         ),
-    folderSource: q => q.string.map(str => Sources.folder(str)),
+    folderSource: q => q.string.map(str => Sources.folder(str)).desc('folder path in double quotes ("Journal")'),
     parensSource: q =>
         P.seqMap(
             P.string("("),
