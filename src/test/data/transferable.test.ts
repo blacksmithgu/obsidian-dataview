@@ -13,6 +13,15 @@ test("Date", () => expect(roundTrip(DateTime.fromObject({ year: 1982, month: 5, 
 test("Duration", () => expect(roundTrip(Duration.fromMillis(10000)).toMillis()).toEqual(10000));
 test("Link", () => expect(roundTrip(Link.file("hello"))).toEqual(Link.file("hello")));
 
+test("Both occurrences of a repeated hour survive transfer", () => {
+    const zone = "Europe/Berlin";
+    const first = DateTime.fromISO("2026-10-25T02:30:00+02:00", { zone });
+    const second = DateTime.fromISO("2026-10-25T02:30:00+01:00", { zone });
+
+    expect(roundTrip(first).equals(first)).toBeTruthy();
+    expect(roundTrip(second).equals(second)).toBeTruthy();
+});
+
 test("Full Date", () => {
     let date = DateTime.fromObject({ year: 1982, month: 5, day: 19 }, { zone: "UTC+8" });
     expect(roundTrip(date).equals(date)).toBeTruthy();
