@@ -31,6 +31,8 @@ export namespace Transferable {
                     value: transferable(wrapped.value.toObject()),
                     options: {
                         zone: wrapped.value.zone.equals(SystemZone.instance) ? undefined : wrapped.value.zoneName,
+                        // Disambiguate local times that occur twice when the clocks go back.
+                        specificOffset: wrapped.value.offset,
                     },
                 };
             case "duration":
@@ -69,7 +71,7 @@ export namespace Transferable {
                         let dateOpts = value(transferable.options);
                         let dateData = value(transferable.value) as any;
 
-                        return DateTime.fromObject(dateData, { zone: dateOpts.zone });
+                        return DateTime.fromObject(dateData, dateOpts);
                     case "duration":
                         return Duration.fromObject(value(transferable.value));
                     case "link":
